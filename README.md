@@ -32,19 +32,13 @@ anchor deploy
 # Run tests
 anchor test
 
+# Run deployment script
+npm run deploy
+
 # Start frontend
 cd app
 npm install
 npm run dev
-```
-
-### Deploy Your Own
-```bash
-# Run deployment script
-npm run deploy
-
-# Update program ID in app/src/components/*.tsx
-# Deploy frontend to Vercel (root: app/)
 ```
 
 ## Features
