@@ -7,7 +7,7 @@ A production-ready Solana vault protocol where deposited collateral automaticall
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![Anchor](https://img.shields.io/badge/Anchor-0.31.1-purple?style=for-the-badge)](https://anchor-lang.com)
 
-**Live Demo:** [Vercel Deployment](#) | **Program ID:** `GvnuivUTkTUBhaaJiFj8wAfNsZfvepTWWmoTSCCpr4dW`
+**Program ID:** `GvnuivUTkTUBhaaJiFj8wAfNsZfvepTWWmoTSCCpr4dW`
 
 ## Quickstart
 
