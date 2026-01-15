@@ -67,95 +67,69 @@ npm run dev
 - Solana Wallet Adapter
 - Coral-xyz Anchor client
 
-## Architectural Diagram
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         SOLANA PROGRAM                              │
-│                  (Anchor Framework + Token-2022)                    │
-└─────────────────────────────────────────────────────────────────────┘
-                                  │
-                                  │ RPC Calls
-                                  │
-        ┌─────────────────────────┼─────────────────────────┐
-        │                         │                         │
-        ▼                         ▼                         ▼
-┌───────────────┐        ┌───────────────┐        ┌───────────────┐
-│     Admin     │        │     User      │        │     User      │
-│   Authority   │        │   Wallet A    │        │   Wallet B    │
-└───────────────┘        └───────────────┘        └───────────────┘
-        │                         │                         │
-        │                         │                         │
-        ▼                         ▼                         ▼
-┌───────────────────────────────────────────────────────────────────┐
-│                    PROGRAM ACCOUNTS (PDAs)                        │
-├───────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐      │
-│  │  VaultConfig PDA                                        │      │
-│  │  • Authority: Admin Pubkey                              │      │
-│  │  • Collateral Mint: USDC Token-2022                     │      │
-│  │  • Share Mint: Vault Share Token                        │      │
-│  │  • Total Shares: 1,000,000                              │      │
-│  │  • Total Collateral: 1,100,000 USDC                     │      │
-│  └─────────────────────────────────────────────────────────┘      │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐      │
-│  │  UserPosition PDA (User A)                              │      │
-│  │  • User: Wallet A Pubkey                                │      │
-│  │  • Shares: 100,000                                      │      │
-│  │  • Initial Deposit: 100,000 USDC                        │      │
-│  │  • Current Value: 110,000 USDC (+10% profit)            │      │
-│  └─────────────────────────────────────────────────────────┘      │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐      │
-│  │  UserPosition PDA (User B)                              │      │
-│  │  • User: Wallet B Pubkey                                │      │
-│  │  • Shares: 900,000                                      │      │
-│  │  • Initial Deposit: 900,000 USDC                        │      │
-│  │  • Current Value: 990,000 USDC (+10% profit)            │      │
-│  └─────────────────────────────────────────────────────────┘      │
-│                                                                   │
-└───────────────────────────────────────────────────────────────────┘
-                                  │
-                                  │
-        ┌─────────────────────────┼─────────────────────────┐
-        │                         │                         │
-        ▼                         ▼                         ▼
-┌───────────────┐        ┌───────────────┐        ┌───────────────┐
-│  Vault USDC   │        │ User A Share  │        │ User B Share  │
-│   ATA (Pool)  │        │      ATA      │        │      ATA      │
-│ 1,100,000 USDC│        │  100,000 SHR  │        │  900,000 SHR  │
-└───────────────┘        └───────────────┘        └───────────────┘
+                         SOLANA PROGRAM
+                  (Anchor Framework + Token-2022)
+                              |
+                          RPC Calls
+                              |
+        +---------------------+---------------------+
+        |                     |                     |
+        v                     v                     v
+    [Admin]              [User A]              [User B]
+   Authority              Wallet                Wallet
+        |                     |                     |
+        +---------------------+---------------------+
+                              |
+                              v
+                    PROGRAM ACCOUNTS (PDAs)
+
+    VaultConfig PDA
+      - Authority: Admin Pubkey
+      - Collateral Mint: USDC Token-2022
+      - Share Mint: Vault Share Token
+      - Total Shares: 1,000,000
+      - Total Collateral: 1,100,000 USDC
+
+    UserPosition PDA (User A)
+      - Shares: 100,000
+      - Initial Deposit: 100,000 USDC
+      - Current Value: 110,000 USDC (+10%)
+
+    UserPosition PDA (User B)
+      - Shares: 900,000
+      - Initial Deposit: 900,000 USDC
+      - Current Value: 990,000 USDC (+10%)
+
+                              |
+        +---------------------+---------------------+
+        |                     |                     |
+        v                     v                     v
+  [Vault USDC ATA]     [User A Share ATA]   [User B Share ATA]
+   1,100,000 USDC        100,000 SHR          900,000 SHR
 ```
 
-### Flow Diagram
+### Flow
 
 ```
-┌─────────────┐
-│ Initialize  │  Admin creates vault with USDC + Share mints
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│   Deposit   │  User deposits 100 USDC → receives 100 shares
-└──────┬──────┘  (1:1 ratio on first deposit)
-       │
-       ▼
-┌─────────────┐
-│Add Rewards  │  Admin deposits 100 USDC as rewards
-└──────┬──────┘  Vault now has 200 USDC, 100 shares
-       │          Share value = 200/100 = 2 USDC per share
-       ▼
-┌─────────────┐
-│   Deposit   │  New user deposits 100 USDC
-└──────┬──────┘  Receives 100/2 = 50 shares
-       │          (dynamic ratio based on vault value)
-       ▼
-┌─────────────┐
-│  Withdraw   │  First user burns 100 shares
-└─────────────┘  Receives (100/150) * 300 = 200 USDC
-                 100% profit from rewards
+Initialize  -->  Admin creates vault with USDC + Share mints
+    |
+    v
+Deposit     -->  User deposits 100 USDC, receives 100 shares (1:1 first deposit)
+    |
+    v
+Add Rewards -->  Admin deposits 100 USDC as rewards
+                 Vault: 200 USDC, 100 shares
+                 Share value: 2 USDC per share
+    |
+    v
+Deposit     -->  New user deposits 100 USDC, receives 50 shares (dynamic ratio)
+    |
+    v
+Withdraw    -->  First user burns 100 shares
+                 Receives (100/150) * 300 = 200 USDC (100% profit)
 ```
 
 ## How It Works

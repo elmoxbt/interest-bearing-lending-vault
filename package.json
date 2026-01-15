@@ -3,7 +3,7 @@
   "scripts": {
     "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
-    "deploy": "anchor build && npx ts-node scripts/deploy.ts",
+    "deploy": "npx ts-node scripts/deploy.ts",
     "test": "anchor test"
   },
   "dependencies": {
